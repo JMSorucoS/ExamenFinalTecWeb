@@ -62,13 +62,14 @@ namespace ProyectoFinalTecWeb.Controllers
          * {"email":"adsfdsf"}
          */
         //POST /auth/reset-password
+        /*
         [HttpPost("reset-password")]
-        public async Task<IActionResult> Refresh([FromBody] RefreshRequestDto dto)
+        public async Task<IActionResult> Refresh([FromBody] ResetPasswordDto dto)
         {
             var (ok, response) = await _service.RefreshAsync(dto);
             if (!ok || response is null) return Unauthorized();
             return Ok(response);
-        }
+        }*/
         /* {
          * "token": "tokengenerado"
          * "newPassword": "newPass" max 15 min after generating the token
