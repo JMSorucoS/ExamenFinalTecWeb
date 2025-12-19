@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
 using ProyectoFinalTecWeb.Entities.Dtos.Auth;
 using ProyectoFinalTecWeb.Entities.Dtos.DriverDto;
 using ProyectoFinalTecWeb.Entities.Dtos.PassengerDto;
 using ProyectoFinalTecWeb.Services;
-
+//prueba
 namespace ProyectoFinalTecWeb.Controllers
 {
     [ApiController]
@@ -48,5 +49,36 @@ namespace ProyectoFinalTecWeb.Controllers
             if (!ok || response is null) return Unauthorized();
             return Ok(response);
         }
+
+        //POST /auth/forgot-password
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> Forgot([FromBody] ForgotPasswordDto dto)
+        {
+            var (ok, response) = await _service.ForgotAsync(dto);
+            if (!ok || response is null) return NotFound();
+            return Ok(response);
+        }
+        /*
+         * {"email":"adsfdsf"}
+         */
+        //POST /auth/reset-password
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> Refresh([FromBody] RefreshRequestDto dto)
+        {
+            var (ok, response) = await _service.RefreshAsync(dto);
+            if (!ok || response is null) return Unauthorized();
+            return Ok(response);
+        }
+        /* {
+         * "token": "tokengenerado"
+         * "newPassword": "newPass" max 15 min after generating the token
+         * }
+         */
+        /*
+    dotnet tool install --global dotnet-ef
+    dotnet ef migrations add InitialCreate
+    dotnet ef database update
+    dotnet run
+         */
     }
 }
