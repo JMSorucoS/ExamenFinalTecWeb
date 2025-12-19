@@ -276,7 +276,71 @@ namespace ProyectoFinalTecWeb.Services
             return Base64UrlEncoder.Encode(bytes);
         }
 
- 
+        public async Task<(bool ok, ForgotPasswordResponseDto? response)> ForgotAsync(ForgotPasswordDto dto)
+        {
+            // Primero buscar driver
+            var driver = await _drivers.GetByEmailAddress(dto.Email);
+            if (driver != null)
+            {
+
+                // Generar par access/refresh
+                var (forgotAccessToken, expiresIn, jti) = GenerateJwtForgotTokenD(driver);
+                var forgotRefreshToken = GenerateSecureRefreshToken();
+
+                var refreshMinutes = int.Parse(_configuration["Jwt:RefreshMinutes"] ?? "15");
+
+                driver.ForgotRefreshToken = forgotRefreshToken;
+                driver.ForgotRefreshTokenExpiresAt = DateTime.UtcNow.AddMinutes(refreshMinutes);
+                driver.ForgotRefreshTokenRevokedAt = null;
+                driver.CurrentJwtId = jti;
+                await _drivers.Update(driver);
+
+                var resp = new ForgotPasswordResponseDto
+                {
+                    Email = driver.Email,
+                    Role = driver.Role,
+                    ForgotAccessToken = forgotAccessToken,
+                    ForgotRefreshToken = forgotRefreshToken,
+                    ExpiresIn = expiresIn,
+                    TokenType = "Bearer"
+                };
+
+                return (true, resp);
+            }
+
+            // Si no es driver, buscar passenger
+            var passenger = await _passengers.GetByEmailAddress(dto.Email);
+            if (passenger != null)
+            {
+
+                // Generar par access/refresh
+                var (forgotAccessToken, expiresIn, jti) = GenerateJwtForgotTokenP(passenger);
+                var forgotRefreshToken = GenerateSecureRefreshToken();
+
+                var refreshMinutes = int.Parse(_configuration["Jwt:RefreshMinutes"] ?? "15");
+
+                passenger.ForgotRefreshToken = forgotRefreshToken;
+                passenger.ForgotRefreshTokenExpiresAt = DateTime.UtcNow.AddMinutes(refreshMinutes);
+                passenger.ForgotRefreshTokenRevokedAt = null;
+                passenger.CurrentJwtId = jti;
+                await _passengers.Update(passenger);
+
+                var resp = new ForgotPasswordResponseDto
+                {
+                    Email = passenger.Email,
+                    Role = passenger.Role,
+                    ForgotAccessToken = forgotAccessToken,
+                    ForgotRefreshToken = forgotRefreshToken,
+                    ExpiresIn = expiresIn,
+                    TokenType = "Bearer"
+                };
+
+                return (true, resp);
+            }
+
+            // Si no es ni driver ni passenger
+            return (false, null);
+        }
 
         private (string token, int expiresInSeconds, string jti) GenerateJwtForgotTokenP(Passenger passenger)
         {
