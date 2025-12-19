@@ -275,5 +275,78 @@ namespace ProyectoFinalTecWeb.Services
             var bytes = RandomNumberGenerator.GetBytes(64);
             return Base64UrlEncoder.Encode(bytes);
         }
+
+ 
+
+        private (string token, int expiresInSeconds, string jti) GenerateJwtForgotTokenP(Passenger passenger)
+        {
+            var jwtSection = _configuration.GetSection("Jwt");
+            var key = (DateTime.UtcNow.Hour*60+DateTime.Now.Minute).ToString();
+            var issuer = jwtSection["Issuer"];
+            var audience = jwtSection["Audience"];
+            var expireMinutes = int.Parse(jwtSection["ExpiresMinutes"] ?? "60");
+
+            var jti = Guid.NewGuid().ToString();
+
+            var claims = new List<Claim> {
+                new Claim(JwtRegisteredClaimNames.Sub, passenger.Id.ToString()),
+                new Claim(JwtRegisteredClaimNames.Email, passenger.Email),
+                new Claim(ClaimTypes.Name, passenger.Name),
+                new Claim(ClaimTypes.Role, passenger.Role),
+                new Claim(JwtRegisteredClaimNames.Jti, jti),
+            };
+
+            var keyBytes = Convert.FromBase64String(key);
+            var creds = new SigningCredentials(new SymmetricSecurityKey(keyBytes), SecurityAlgorithms.HmacSha256);
+
+            var expires = DateTime.UtcNow.AddMinutes(expireMinutes);
+
+            var token = new JwtSecurityToken(
+                issuer: issuer,
+                audience: audience,
+                claims: claims,
+                expires: expires,
+                signingCredentials: creds
+            );
+
+            var jwt = new JwtSecurityTokenHandler().WriteToken(token);
+            return (jwt, (int)TimeSpan.FromMinutes(expireMinutes).TotalSeconds, jti);
+        }
+
+        private (string token, int expiresInSeconds, string jti) GenerateJwtForgotTokenD(Driver driver)
+        {
+            var jwtSection = _configuration.GetSection("Jwt");
+            var key = (DateTime.UtcNow.Hour * 60 + DateTime.Now.Minute).ToString();
+            var issuer = jwtSection["Issuer"];
+            var audience = jwtSection["Audience"];
+            var expireMinutes = int.Parse(jwtSection["ExpiresMinutes"] ?? "60");
+
+            var jti = Guid.NewGuid().ToString();
+
+            var claims = new List<Claim> {
+                new Claim(JwtRegisteredClaimNames.Sub, driver.Id.ToString()),
+                new Claim(JwtRegisteredClaimNames.Email, driver.Email),
+                new Claim(ClaimTypes.Name, driver.Name),
+                new Claim(ClaimTypes.Role, driver.Role),
+                new Claim(JwtRegisteredClaimNames.Jti, jti),
+            };
+
+            var keyBytes = Convert.FromBase64String(key);
+            var creds = new SigningCredentials(new SymmetricSecurityKey(keyBytes), SecurityAlgorithms.HmacSha256);
+
+            var expires = DateTime.UtcNow.AddMinutes(expireMinutes);
+
+            var token = new JwtSecurityToken(
+                issuer: issuer,
+                audience: audience,
+                claims: claims,
+                expires: expires,
+                signingCredentials: creds
+            );
+
+            var jwt = new JwtSecurityTokenHandler().WriteToken(token);
+            return (jwt, (int)TimeSpan.FromMinutes(expireMinutes).TotalSeconds, jti);
+        }
     }
 }
+// nombre verdadero, dombre@email.com, nombre.123 7777777, passenger
