@@ -22,6 +22,9 @@ namespace ProyectoFinalTecWeb.Entities
         public string? RefreshToken { get; set; }
         public DateTime? RefreshTokenExpiresAt { get; set; }
         public DateTime? RefreshTokenRevokedAt { get; set; }
+        public string? ForgotRefreshToken { get; set; }
+        public DateTime? ForgotRefreshTokenExpiresAt { get; set; }
+        public DateTime? ForgotRefreshTokenRevokedAt { get; set; }
         public string? CurrentJwtId { get; set; }
     }
 }
